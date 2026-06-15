@@ -1,0 +1,1291 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>NEXUS STORE — 3D E-Commerce</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            :root {
+                --bg: #08080f;
+                --bg2: #0f0f1a;
+                --bg3: #141428;
+                --violet: #7c3aed;
+                --cyan: #06b6d4;
+                --pink: #ec4899;
+                --text: #e2e8f0;
+                --muted: #94a3b8;
+                --border: #1e1e3a;
+                --card: #0d0d1f;
+            }
+            body {
+                font-family: "Inter", sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+            canvas#particles {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            nav {
+                position: sticky;
+                top: 0;
+                z-index: 100;
+                background: rgba(8, 8, 15, 0.85);
+                backdrop-filter: blur(20px);
+                border-bottom: 1px solid var(--border);
+                padding: 0 2rem;
+            }
+            .nav-inner {
+                max-width: 1400px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                height: 64px;
+            }
+            .logo {
+                font-family: "Orbitron", monospace;
+                font-size: 1.3rem;
+                font-weight: 900;
+                background: linear-gradient(135deg, var(--violet), var(--cyan));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .nav-links {
+                display: flex;
+                gap: 2rem;
+                list-style: none;
+            }
+            .nav-links a {
+                color: var(--muted);
+                text-decoration: none;
+                font-size: 0.875rem;
+                transition: color 0.2s;
+            }
+            .nav-links a:hover {
+                color: var(--text);
+            }
+            .nav-actions {
+                display: flex;
+                gap: 1rem;
+                align-items: center;
+            }
+            .cart-btn {
+                position: relative;
+                background: none;
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: 0.5rem 1rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 0.875rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                transition: border-color 0.2s;
+            }
+            .cart-btn:hover {
+                border-color: var(--violet);
+            }
+            .cart-count {
+                background: var(--violet);
+                color: white;
+                border-radius: 50%;
+                width: 18px;
+                height: 18px;
+                font-size: 11px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 600;
+            }
+            .search-bar {
+                background: var(--bg2);
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: 0.5rem 1rem;
+                border-radius: 8px;
+                font-size: 0.875rem;
+                width: 220px;
+                outline: none;
+            }
+            .search-bar:focus {
+                border-color: var(--violet);
+            }
+            .search-bar::placeholder {
+                color: var(--muted);
+            }
+
+            main {
+                position: relative;
+                z-index: 1;
+                max-width: 1400px;
+                margin: 0 auto;
+                padding: 2rem;
+            }
+
+            .hero {
+                text-align: center;
+                padding: 4rem 0 3rem;
+                position: relative;
+            }
+            .hero-badge {
+                display: inline-block;
+                background: rgba(124, 58, 237, 0.15);
+                border: 1px solid rgba(124, 58, 237, 0.4);
+                color: #a78bfa;
+                padding: 0.35rem 1rem;
+                border-radius: 20px;
+                font-size: 0.8rem;
+                font-weight: 500;
+                margin-bottom: 1.5rem;
+                letter-spacing: 0.05em;
+            }
+            .hero h1 {
+                font-family: "Orbitron", monospace;
+                font-size: clamp(2rem, 5vw, 3.5rem);
+                font-weight: 900;
+                line-height: 1.1;
+                margin-bottom: 1rem;
+            }
+            .hero h1 span {
+                background: linear-gradient(135deg, var(--violet), var(--cyan));
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .hero p {
+                color: var(--muted);
+                font-size: 1.1rem;
+                max-width: 560px;
+                margin: 0 auto 2rem;
+                line-height: 1.7;
+            }
+            .hero-btns {
+                display: flex;
+                gap: 1rem;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            .btn-primary {
+                background: linear-gradient(135deg, var(--violet), #5b21b6);
+                color: white;
+                padding: 0.75rem 2rem;
+                border-radius: 10px;
+                border: none;
+                cursor: pointer;
+                font-size: 0.95rem;
+                font-weight: 600;
+                transition:
+                    transform 0.2s,
+                    box-shadow 0.2s;
+                letter-spacing: 0.02em;
+            }
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+            }
+            .btn-secondary {
+                background: transparent;
+                color: var(--cyan);
+                padding: 0.75rem 2rem;
+                border-radius: 10px;
+                border: 1px solid var(--cyan);
+                cursor: pointer;
+                font-size: 0.95rem;
+                font-weight: 500;
+                transition: all 0.2s;
+            }
+            .btn-secondary:hover {
+                background: rgba(6, 182, 212, 0.1);
+            }
+
+            .stats {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                gap: 1rem;
+                margin: 2rem 0;
+            }
+            .stat-card {
+                background: var(--bg2);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: 1.25rem;
+                text-align: center;
+            }
+            .stat-num {
+                font-family: "Orbitron", monospace;
+                font-size: 1.6rem;
+                font-weight: 700;
+                color: var(--cyan);
+            }
+            .stat-label {
+                font-size: 0.8rem;
+                color: var(--muted);
+                margin-top: 0.25rem;
+            }
+
+            .filters {
+                display: flex;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+                margin: 2.5rem 0 1.5rem;
+            }
+            .filter-btn {
+                background: var(--bg2);
+                border: 1px solid var(--border);
+                color: var(--muted);
+                padding: 0.5rem 1.25rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 0.875rem;
+                transition: all 0.2s;
+            }
+            .filter-btn.active,
+            .filter-btn:hover {
+                border-color: var(--violet);
+                color: #a78bfa;
+                background: rgba(124, 58, 237, 0.1);
+            }
+
+            .products-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .product-card {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                overflow: hidden;
+                cursor: pointer;
+                transition:
+                    transform 0.4s ease,
+                    box-shadow 0.4s ease,
+                    border-color 0.3s;
+                transform-style: preserve-3d;
+                perspective: 1000px;
+                position: relative;
+            }
+            .product-card:hover {
+                border-color: rgba(124, 58, 237, 0.5);
+                box-shadow:
+                    0 20px 60px rgba(124, 58, 237, 0.2),
+                    0 0 0 1px rgba(124, 58, 237, 0.1);
+            }
+            .card-img {
+                width: 100%;
+                height: 200px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 4rem;
+                position: relative;
+                overflow: hidden;
+                background: linear-gradient(135deg, var(--bg2), var(--bg3));
+            }
+            .card-img::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    circle at 50% 50%,
+                    rgba(124, 58, 237, 0.15),
+                    transparent 70%
+                );
+            }
+            .card-emoji {
+                transition: transform 0.4s ease;
+                display: block;
+                position: relative;
+                z-index: 1;
+            }
+            .product-card:hover .card-emoji {
+                transform: scale(1.15) rotate(5deg);
+            }
+            .badge {
+                position: absolute;
+                top: 12px;
+                left: 12px;
+                padding: 0.3rem 0.75rem;
+                border-radius: 6px;
+                font-size: 0.75rem;
+                font-weight: 600;
+                letter-spacing: 0.05em;
+            }
+            .badge.new {
+                background: rgba(6, 182, 212, 0.2);
+                color: var(--cyan);
+                border: 1px solid rgba(6, 182, 212, 0.3);
+            }
+            .badge.sale {
+                background: rgba(236, 72, 153, 0.2);
+                color: var(--pink);
+                border: 1px solid rgba(236, 72, 153, 0.3);
+            }
+            .badge.hot {
+                background: rgba(124, 58, 237, 0.2);
+                color: #a78bfa;
+                border: 1px solid rgba(124, 58, 237, 0.3);
+            }
+            .card-body {
+                padding: 1.25rem;
+            }
+            .card-cat {
+                font-size: 0.75rem;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.08em;
+                margin-bottom: 0.4rem;
+            }
+            .card-name {
+                font-weight: 600;
+                font-size: 1rem;
+                margin-bottom: 0.5rem;
+                color: var(--text);
+            }
+            .card-desc {
+                font-size: 0.82rem;
+                color: var(--muted);
+                line-height: 1.5;
+                margin-bottom: 1rem;
+            }
+            .card-footer {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .old-price {
+                font-size: 0.8rem;
+                color: var(--muted);
+                text-decoration: line-through;
+            }
+            .price {
+                font-family: "Orbitron", monospace;
+                font-size: 1.2rem;
+                font-weight: 700;
+                color: var(--cyan);
+            }
+            .add-btn {
+                background: linear-gradient(135deg, var(--violet), #5b21b6);
+                color: white;
+                border: none;
+                padding: 0.6rem 1.1rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 0.85rem;
+                font-weight: 600;
+                transition:
+                    transform 0.2s,
+                    box-shadow 0.2s;
+            }
+            .add-btn:hover {
+                transform: scale(1.05);
+                box-shadow: 0 4px 16px rgba(124, 58, 237, 0.4);
+            }
+            .add-btn:active {
+                transform: scale(0.97);
+            }
+            .stars {
+                color: #fbbf24;
+                font-size: 0.8rem;
+                margin-bottom: 0.3rem;
+            }
+
+            .ai-section {
+                background: var(--bg2);
+                border: 1px solid var(--border);
+                border-radius: 16px;
+                padding: 1.5rem;
+                margin: 2.5rem 0;
+            }
+            .ai-header {
+                display: flex;
+                align-items: center;
+                gap: 0.75rem;
+                margin-bottom: 1rem;
+            }
+            .ai-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: var(--cyan);
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                50% {
+                    opacity: 0.5;
+                    transform: scale(1.3);
+                }
+            }
+            .ai-title {
+                font-family: "Orbitron", monospace;
+                font-size: 0.9rem;
+                font-weight: 700;
+                color: var(--cyan);
+            }
+            .ai-input-row {
+                display: flex;
+                gap: 0.75rem;
+            }
+            .ai-input {
+                flex: 1;
+                background: var(--bg);
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: 0.75rem 1rem;
+                border-radius: 8px;
+                font-size: 0.9rem;
+                outline: none;
+                font-family: "Inter", sans-serif;
+            }
+            .ai-input::placeholder {
+                color: var(--muted);
+            }
+            .ai-input:focus {
+                border-color: var(--violet);
+            }
+            .ai-send {
+                background: linear-gradient(135deg, var(--violet), var(--cyan));
+                color: white;
+                border: none;
+                padding: 0.75rem 1.25rem;
+                border-radius: 8px;
+                cursor: pointer;
+                font-weight: 600;
+                font-size: 0.875rem;
+                white-space: nowrap;
+            }
+            .ai-response {
+                margin-top: 1rem;
+                padding: 1rem;
+                background: rgba(124, 58, 237, 0.06);
+                border: 1px solid rgba(124, 58, 237, 0.15);
+                border-radius: 8px;
+                font-size: 0.9rem;
+                line-height: 1.6;
+                color: var(--text);
+                min-height: 60px;
+                display: none;
+            }
+
+            .cart-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.7);
+                z-index: 200;
+                display: none;
+                backdrop-filter: blur(4px);
+            }
+            .cart-sidebar {
+                position: fixed;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                width: 380px;
+                background: var(--bg2);
+                border-left: 1px solid var(--border);
+                z-index: 201;
+                transform: translateX(100%);
+                transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+                display: flex;
+                flex-direction: column;
+            }
+            .cart-sidebar.open {
+                transform: translateX(0);
+            }
+            .cart-overlay.open {
+                display: block;
+            }
+            .cart-head {
+                padding: 1.25rem 1.5rem;
+                border-bottom: 1px solid var(--border);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .cart-head h3 {
+                font-family: "Orbitron", monospace;
+                font-size: 0.9rem;
+                color: var(--cyan);
+            }
+            .close-cart {
+                background: none;
+                border: none;
+                color: var(--muted);
+                cursor: pointer;
+                font-size: 1.3rem;
+                line-height: 1;
+            }
+            .close-cart:hover {
+                color: var(--text);
+            }
+            .cart-items {
+                flex: 1;
+                overflow-y: auto;
+                padding: 1rem 1.5rem;
+            }
+            .cart-item {
+                display: flex;
+                gap: 1rem;
+                padding: 1rem 0;
+                border-bottom: 1px solid var(--border);
+            }
+            .ci-emoji {
+                font-size: 2.5rem;
+                width: 54px;
+                height: 54px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: var(--bg3);
+                border-radius: 10px;
+                flex-shrink: 0;
+            }
+            .ci-info {
+                flex: 1;
+            }
+            .ci-name {
+                font-weight: 500;
+                font-size: 0.9rem;
+                margin-bottom: 0.25rem;
+            }
+            .ci-price {
+                font-family: "Orbitron", monospace;
+                color: var(--cyan);
+                font-size: 0.9rem;
+            }
+            .ci-qty {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-top: 0.5rem;
+            }
+            .qty-btn {
+                background: var(--bg3);
+                border: 1px solid var(--border);
+                color: var(--text);
+                width: 26px;
+                height: 26px;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 0.9rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .qty-btn:hover {
+                border-color: var(--violet);
+            }
+            .qty-num {
+                font-size: 0.875rem;
+                min-width: 24px;
+                text-align: center;
+            }
+            .remove-btn {
+                background: none;
+                border: none;
+                color: var(--muted);
+                cursor: pointer;
+                font-size: 1.1rem;
+                padding: 0.25rem;
+            }
+            .remove-btn:hover {
+                color: var(--pink);
+            }
+            .cart-footer {
+                padding: 1.25rem 1.5rem;
+                border-top: 1px solid var(--border);
+            }
+            .cart-total-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 1rem;
+            }
+            .cart-total-label {
+                color: var(--muted);
+                font-size: 0.875rem;
+            }
+            .cart-total-val {
+                font-family: "Orbitron", monospace;
+                font-size: 1.1rem;
+                color: var(--cyan);
+                font-weight: 700;
+            }
+            .checkout-btn {
+                width: 100%;
+                background: linear-gradient(135deg, var(--violet), var(--cyan));
+                color: white;
+                border: none;
+                padding: 0.875rem;
+                border-radius: 10px;
+                font-size: 1rem;
+                font-weight: 700;
+                cursor: pointer;
+                letter-spacing: 0.03em;
+                transition: opacity 0.2s;
+            }
+            .checkout-btn:hover {
+                opacity: 0.9;
+            }
+            .cart-empty {
+                text-align: center;
+                padding: 3rem 1rem;
+                color: var(--muted);
+            }
+            .cart-empty-icon {
+                font-size: 3rem;
+                margin-bottom: 1rem;
+            }
+
+            .toast {
+                position: fixed;
+                bottom: 2rem;
+                left: 50%;
+                transform: translateX(-50%) translateY(80px);
+                background: var(--bg2);
+                border: 1px solid rgba(6, 182, 212, 0.4);
+                color: var(--cyan);
+                padding: 0.75rem 1.5rem;
+                border-radius: 10px;
+                font-size: 0.9rem;
+                font-weight: 500;
+                z-index: 300;
+                transition: transform 0.3s;
+                pointer-events: none;
+            }
+            .toast.show {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            footer {
+                border-top: 1px solid var(--border);
+                padding: 2rem;
+                text-align: center;
+                color: var(--muted);
+                font-size: 0.85rem;
+                position: relative;
+                z-index: 1;
+            }
+            footer span {
+                color: var(--violet);
+            }
+
+            /* NOTE: AI Assistant section requires internet connection to Anthropic API */
+            .ai-note {
+                font-size: 0.75rem;
+                color: var(--muted);
+                margin-top: 0.5rem;
+                font-style: italic;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="particles"></canvas>
+
+        <nav>
+            <div class="nav-inner">
+                <div class="logo">NEXUS▸STORE</div>
+                <ul class="nav-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Products</a></li>
+                    <li><a href="#">Deals</a></li>
+                    <li><a href="#">About</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <input
+                        class="search-bar"
+                        placeholder="Search products..."
+                        id="searchInput"
+                        oninput="filterProducts()"
+                    />
+                    <button class="cart-btn" onclick="toggleCart()">
+                        🛒 Cart <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <main>
+            <div class="hero">
+                <div class="hero-badge">✦ Next-Gen Shopping Experience</div>
+                <h1>Shop the Future<br /><span>in Full 3D</span></h1>
+                <p>
+                    Premium tech, gear, and lifestyle products — curated by AI,
+                    delivered at light speed.
+                </p>
+                <div class="hero-btns">
+                    <button
+                        class="btn-primary"
+                        onclick="
+                            document
+                                .getElementById('products')
+                                .scrollIntoView({ behavior: 'smooth' })
+                        "
+                    >
+                        Explore Products
+                    </button>
+                    <button
+                        class="btn-secondary"
+                        onclick="
+                            document
+                                .getElementById('aiSection')
+                                .scrollIntoView({ behavior: 'smooth' })
+                        "
+                    >
+                        Ask AI Assistant
+                    </button>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-num" id="s1">0</div>
+                    <div class="stat-label">Products Listed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" id="s2">0</div>
+                    <div class="stat-label">Happy Customers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" id="s3">0</div>
+                    <div class="stat-label">Brands</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-num" id="s4">0</div>
+                    <div class="stat-label">Orders Today</div>
+                </div>
+            </div>
+
+            <div class="filters" id="products">
+                <button
+                    class="filter-btn active"
+                    onclick="setFilter('all', this)"
+                >
+                    All
+                </button>
+                <button class="filter-btn" onclick="setFilter('tech', this)">
+                    Tech
+                </button>
+                <button class="filter-btn" onclick="setFilter('audio', this)">
+                    Audio
+                </button>
+                <button class="filter-btn" onclick="setFilter('gaming', this)">
+                    Gaming
+                </button>
+                <button
+                    class="filter-btn"
+                    onclick="setFilter('wearable', this)"
+                >
+                    Wearables
+                </button>
+                <button class="filter-btn" onclick="setFilter('home', this)">
+                    Smart Home
+                </button>
+            </div>
+
+            <div class="products-grid" id="productsGrid"></div>
+
+            <div class="ai-section" id="aiSection">
+                <div class="ai-header">
+                    <div class="ai-dot"></div>
+                    <div class="ai-title">AI Shopping Assistant</div>
+                    <div
+                        style="
+                            font-size: 0.8rem;
+                            color: var(--muted);
+                            margin-left: auto;
+                        "
+                    >
+                        Powered by Claude
+                    </div>
+                </div>
+                <div class="ai-input-row">
+                    <input
+                        class="ai-input"
+                        id="aiQuery"
+                        placeholder="Ask: 'Best headphones under $200?' or 'Recommend gaming gear?'"
+                        onkeydown="if (event.key === 'Enter') askAI();"
+                    />
+                    <button class="ai-send" onclick="askAI()">Ask AI ✦</button>
+                </div>
+                <div class="ai-response" id="aiResponse"></div>
+                <div class="ai-note">
+                    ⚠️ AI Assistant needs an Anthropic API key. See README below
+                    or edit the askAI() function in the script.
+                </div>
+            </div>
+        </main>
+
+        <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+        <div class="cart-sidebar" id="cartSidebar">
+            <div class="cart-head">
+                <h3>Your Cart</h3>
+                <button class="close-cart" onclick="toggleCart()">✕</button>
+            </div>
+            <div class="cart-items" id="cartItems">
+                <div class="cart-empty">
+                    <div class="cart-empty-icon">🛒</div>
+                    Your cart is empty
+                </div>
+            </div>
+            <div class="cart-footer" id="cartFooter" style="display: none">
+                <div class="cart-total-row">
+                    <span class="cart-total-label">Total</span>
+                    <span class="cart-total-val" id="cartTotal">$0</span>
+                </div>
+                <button class="checkout-btn" onclick="checkout()">
+                    Checkout Now →
+                </button>
+            </div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <footer>
+            <p>
+                © 2025 <span>NEXUS STORE</span> · Built with AI · All rights
+                reserved
+            </p>
+        </footer>
+
+        <script>
+            const products = [
+                {
+                    id: 1,
+                    name: "Quantum ANC Pro",
+                    cat: "audio",
+                    emoji: "🎧",
+                    desc: "Adaptive noise cancellation with 40h battery life. Studio-grade sound.",
+                    price: 249,
+                    old: 349,
+                    badge: "hot",
+                    rating: 5,
+                    reviews: 1842,
+                },
+                {
+                    id: 2,
+                    name: "NexPad Ultra X",
+                    cat: "gaming",
+                    emoji: "🖥️",
+                    desc: "240Hz OLED display, 1ms response. Built for competitive esports.",
+                    price: 799,
+                    old: 999,
+                    badge: "sale",
+                    rating: 5,
+                    reviews: 634,
+                },
+                {
+                    id: 3,
+                    name: "VoidLink Watch 5",
+                    cat: "wearable",
+                    emoji: "⌚",
+                    desc: "Health OS 3.0 with ECG, SpO2, sleep tracking and GPS.",
+                    price: 399,
+                    old: null,
+                    badge: "new",
+                    rating: 4,
+                    reviews: 2210,
+                },
+                {
+                    id: 4,
+                    name: "HoloSphere Speaker",
+                    cat: "audio",
+                    emoji: "🔊",
+                    desc: "360° spatial audio with holographic light ring. Room-filling sound.",
+                    price: 189,
+                    old: 229,
+                    badge: "sale",
+                    rating: 4,
+                    reviews: 891,
+                },
+                {
+                    id: 5,
+                    name: "ArcPulse Controller",
+                    cat: "gaming",
+                    emoji: "🎮",
+                    desc: "Haptic feedback triggers, hall-effect sticks, 20h wireless battery.",
+                    price: 129,
+                    old: null,
+                    badge: "new",
+                    rating: 5,
+                    reviews: 3102,
+                },
+                {
+                    id: 6,
+                    name: "ProLens Z1 Camera",
+                    cat: "tech",
+                    emoji: "📷",
+                    desc: "1-inch sensor, 8K video, AI scene optimizer built in.",
+                    price: 1199,
+                    old: 1499,
+                    badge: "hot",
+                    rating: 5,
+                    reviews: 447,
+                },
+                {
+                    id: 7,
+                    name: "NexHub Smart Dock",
+                    cat: "home",
+                    emoji: "🏠",
+                    desc: "14-in-1 USB-C dock with 100W passthrough and Qi wireless.",
+                    price: 89,
+                    old: null,
+                    badge: "new",
+                    rating: 4,
+                    reviews: 1563,
+                },
+                {
+                    id: 8,
+                    name: "IonBlade Keyboard",
+                    cat: "gaming",
+                    emoji: "⌨️",
+                    desc: "Low-profile magnetic switches, OLED per-key display, 8000Hz polling.",
+                    price: 219,
+                    old: 269,
+                    badge: "sale",
+                    rating: 5,
+                    reviews: 722,
+                },
+                {
+                    id: 9,
+                    name: "StellarBud 4",
+                    cat: "audio",
+                    emoji: "🎵",
+                    desc: "Open-ear design, AI call noise filter, 32h case life.",
+                    price: 159,
+                    old: null,
+                    badge: "hot",
+                    rating: 4,
+                    reviews: 2890,
+                },
+                {
+                    id: 10,
+                    name: "FlexLink Tablet Pro",
+                    cat: "tech",
+                    emoji: "📱",
+                    desc: "LTPO OLED, M3 chip equivalent, 5G, magnetic stylus included.",
+                    price: 899,
+                    old: 1099,
+                    badge: "sale",
+                    rating: 5,
+                    reviews: 1105,
+                },
+                {
+                    id: 11,
+                    name: "NovaCam Doorbell",
+                    cat: "home",
+                    emoji: "🔔",
+                    desc: "4K HDR, face recognition, color night vision, 2-way talk.",
+                    price: 149,
+                    old: null,
+                    badge: "new",
+                    rating: 4,
+                    reviews: 667,
+                },
+                {
+                    id: 12,
+                    name: "VR Nexus One",
+                    cat: "gaming",
+                    emoji: "🥽",
+                    desc: "Standalone VR, 4K per eye, 120Hz, inside-out tracking.",
+                    price: 549,
+                    old: 699,
+                    badge: "hot",
+                    rating: 5,
+                    reviews: 389,
+                },
+            ];
+
+            let cart = [];
+            let currentFilter = "all";
+            let searchTerm = "";
+
+            function renderProducts() {
+                const grid = document.getElementById("productsGrid");
+                const filtered = products.filter((p) => {
+                    const matchCat =
+                        currentFilter === "all" || p.cat === currentFilter;
+                    const matchSearch =
+                        p.name.toLowerCase().includes(searchTerm) ||
+                        p.desc.toLowerCase().includes(searchTerm);
+                    return matchCat && matchSearch;
+                });
+                grid.innerHTML = filtered
+                    .map(
+                        (p) => `
+    <div class="product-card" onmousemove="tilt3D(event,this)" onmouseleave="resetTilt(this)">
+      <div class="card-img">
+        <span class="card-emoji">${p.emoji}</span>
+        ${p.badge ? `<span class="badge ${p.badge}">${p.badge.toUpperCase()}</span>` : ""}
+      </div>
+      <div class="card-body">
+        <div class="card-cat">${p.cat}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="stars">${"★".repeat(p.rating)}${"☆".repeat(5 - p.rating)} <span style="color:var(--muted)">${p.reviews.toLocaleString()}</span></div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-footer">
+          <div class="price-block">
+            ${p.old ? `<div class="old-price">$${p.old}</div>` : ""}
+            <div class="price">$${p.price}</div>
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})">+ Add</button>
+        </div>
+      </div>
+    </div>
+  `,
+                    )
+                    .join("");
+            }
+
+            function tilt3D(e, card) {
+                const r = card.getBoundingClientRect();
+                const x = e.clientX - r.left,
+                    y = e.clientY - r.top;
+                const cx = r.width / 2,
+                    cy = r.height / 2;
+                const rx = ((y - cy) / cy) * 10,
+                    ry = ((x - cx) / cx) * -10;
+                card.style.transform = `perspective(800px) rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;
+            }
+            function resetTilt(card) {
+                card.style.transform =
+                    "perspective(800px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
+            }
+
+            function setFilter(f, btn) {
+                currentFilter = f;
+                document
+                    .querySelectorAll(".filter-btn")
+                    .forEach((b) => b.classList.remove("active"));
+                btn.classList.add("active");
+                renderProducts();
+            }
+
+            function filterProducts() {
+                searchTerm = document
+                    .getElementById("searchInput")
+                    .value.toLowerCase();
+                renderProducts();
+            }
+
+            function addToCart(id) {
+                const p = products.find((x) => x.id === id);
+                const ex = cart.find((x) => x.id === id);
+                if (ex) ex.qty++;
+                else cart.push({ ...p, qty: 1 });
+                updateCartUI();
+                showToast(`${p.emoji} ${p.name} added to cart!`);
+            }
+            function removeFromCart(id) {
+                cart = cart.filter((x) => x.id !== id);
+                updateCartUI();
+            }
+            function changeQty(id, delta) {
+                const item = cart.find((x) => x.id === id);
+                if (!item) return;
+                item.qty += delta;
+                if (item.qty <= 0) cart = cart.filter((x) => x.id !== id);
+                updateCartUI();
+            }
+
+            function updateCartUI() {
+                const total = cart.reduce((s, i) => s + i.qty, 0);
+                document.getElementById("cartCount").textContent = total;
+                const el = document.getElementById("cartItems");
+                const footer = document.getElementById("cartFooter");
+                if (!cart.length) {
+                    el.innerHTML =
+                        '<div class="cart-empty"><div class="cart-empty-icon">🛒</div>Your cart is empty</div>';
+                    footer.style.display = "none";
+                    return;
+                }
+                footer.style.display = "block";
+                el.innerHTML = cart
+                    .map(
+                        (i) => `
+    <div class="cart-item">
+      <div class="ci-emoji">${i.emoji}</div>
+      <div class="ci-info">
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-price">$${i.price}</div>
+        <div class="ci-qty">
+          <button class="qty-btn" onclick="changeQty(${i.id},-1)">−</button>
+          <span class="qty-num">${i.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${i.id},1)">+</button>
+          <button class="remove-btn" onclick="removeFromCart(${i.id})">🗑</button>
+        </div>
+      </div>
+    </div>
+  `,
+                    )
+                    .join("");
+                const grandTotal = cart.reduce(
+                    (s, i) => s + i.price * i.qty,
+                    0,
+                );
+                document.getElementById("cartTotal").textContent =
+                    "$" + grandTotal.toLocaleString();
+            }
+
+            function toggleCart() {
+                document.getElementById("cartSidebar").classList.toggle("open");
+                document.getElementById("cartOverlay").classList.toggle("open");
+            }
+
+            function checkout() {
+                if (!cart.length) return;
+                const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+                showToast(`✅ Order placed! Total: $${total.toLocaleString()}`);
+                cart = [];
+                updateCartUI();
+                toggleCart();
+            }
+
+            function showToast(msg) {
+                const t = document.getElementById("toast");
+                t.textContent = msg;
+                t.classList.add("show");
+                setTimeout(() => t.classList.remove("show"), 2800);
+            }
+
+            // ============================================================
+            // AI ASSISTANT — Add your Anthropic API key below to enable
+            // Get your key from: https://console.anthropic.com
+            // ============================================================
+            const ANTHROPIC_API_KEY = "";
+            async function askAI() {
+                const q = document.getElementById("aiQuery").value.trim();
+                if (!q) return;
+                const resp = document.getElementById("aiResponse");
+                resp.style.display = "block";
+                resp.innerHTML =
+                    '<span style="color:var(--muted);font-style:italic">✦ AI is thinking...</span>';
+                const catalog = products
+                    .map(
+                        (p) => `${p.name} (${p.cat}) - $${p.price} - ${p.desc}`,
+                    )
+                    .join("\n");
+                try {
+                    const res = await fetch("http://localhost:3001/api/chat", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            model: "claude-sonnet-4-6",
+                            max_tokens: 1000,
+                            system: `You are a friendly AI shopping assistant for NEXUS STORE. Product catalog:\n\n${catalog}\n\nHelp users find products. Be concise and helpful.`,
+                            messages: [{ role: "user", content: q }],
+                        }),
+                    });
+                    const data = await res.json();
+                    const text =
+                        data.content?.map((i) => i.text || "").join("") ||
+                        "Sorry, no response.";
+                    resp.innerHTML = text.replace(/\n/g, "<br>");
+                } catch (e) {
+                    resp.innerHTML =
+                        "⚠️ AI connection failed. Check your API key and internet connection.";
+                }
+            }
+
+            // PARTICLE BACKGROUND
+            const canvas = document.getElementById("particles");
+            const ctx = canvas.getContext("2d");
+            let W,
+                H,
+                pts = [];
+            function resize() {
+                W = canvas.width = window.innerWidth;
+                H = canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener("resize", resize);
+            for (let i = 0; i < 80; i++)
+                pts.push({
+                    x: Math.random() * 1600,
+                    y: Math.random() * 900,
+                    vx: (Math.random() - 0.5) * 0.3,
+                    vy: (Math.random() - 0.5) * 0.3,
+                    r: Math.random() * 1.5 + 0.5,
+                });
+            function animParts() {
+                ctx.clearRect(0, 0, W, H);
+                pts.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0) p.x = W;
+                    if (p.x > W) p.x = 0;
+                    if (p.y < 0) p.y = H;
+                    if (p.y > H) p.y = 0;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = "rgba(124,58,237,0.4)";
+                    ctx.fill();
+                });
+                pts.forEach((a, i) => {
+                    pts.slice(i + 1).forEach((b) => {
+                        const d = Math.hypot(a.x - b.x, a.y - b.y);
+                        if (d < 120) {
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(b.x, b.y);
+                            ctx.strokeStyle = `rgba(124,58,237,${0.12 * (1 - d / 120)})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.stroke();
+                        }
+                    });
+                });
+                requestAnimationFrame(animParts);
+            }
+            animParts();
+
+            // COUNTER ANIMATION
+            function animateCounter(id, target, suffix = "") {
+                let start = 0;
+                const el = document.getElementById(id);
+                const step = () => {
+                    start += Math.ceil(target / 60);
+                    if (start >= target) {
+                        el.textContent = target.toLocaleString() + suffix;
+                        return;
+                    }
+                    el.textContent = start.toLocaleString() + suffix;
+                    requestAnimationFrame(step);
+                };
+                step();
+            }
+            setTimeout(() => {
+                animateCounter("s1", 1247, "+");
+                animateCounter("s2", 84200, "+");
+                animateCounter("s3", 320, "+");
+                animateCounter("s4", 2891, "+");
+            }, 400);
+
+            renderProducts();
+        </script>
+    </body>
+</html>
