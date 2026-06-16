@@ -17,5 +17,8 @@
   "bugs": {
     "url": "https://github.com/Aimzaa/nexus-store/issues"
   },
-  "homepage": "https://github.com/Aimzaa/nexus-store#readme"
+  "homepage": "https://github.com/Aimzaa/nexus-store#readme",
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
 }
